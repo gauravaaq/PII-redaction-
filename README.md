@@ -54,8 +54,27 @@ The pipeline was evaluated against a hand-labeled ground truth benchmark contain
 
 ### Architectural Trade-off Analysis (Recall vs. Precision)
 1. **Security-First Calibration**: In PII compliance, **Recall is the critical metric**. A False Negative (leak) is a security violation, whereas a False Positive (over-redacting generic text) is a minor formatting nuisance.
-2. **Domain Complexity (False Positives)**: Spacy's general-purpose NER model classifies many capitalized financial terms ("SEBI Master Circular", "Callings and Employment Act") or currency terms ("₹12.62 million") as `ORGANIZATION`. Overriding this without a heavy LLM call per token (which would cost significant API fees and take hours to run) results in a high False Positive count.
-3. **No Overlap Corruption**: Thanks to our unified `resolve_overlaps` helper and `id(para)` merged-cell deduplication, the system registers **0% string corruption** across runs.
+2. **No Overlap Corruption**: Thanks to our unified `resolve_overlaps` helper and `id(para)` merged-cell deduplication, the system registers **0% string corruption** across runs.
+
+### Analysis of Failures: Where and Why the Architecture Fails
+
+Our pipeline registers a **Precision of 2.29%** and an **F1-Score of 4.44%**. While this ensures maximum security (Recall of 73.91%), it highlights key architectural and design limitations:
+
+1. **Broad Unstructured NER Classifier (Over-Redaction)**
+   - **Why it fails**: Standard SpaCy NER (`en_core_web_lg`) is trained on generic text corpora. In complex financial documents like an RHP, terms like `"SEBI Master Circular"`, `"Callings and Employment Act"`, and `"CARE Ratings"` are capitalized and treated as `ORGANIZATION` or `PERSON`. Our unstructured stage flags these automatically.
+   - **Impact**: 725 False Positives, significantly damaging precision.
+
+2. **Decoupled Local vs LLM Verification**
+   - **Why it fails**: While we have an OpenAI LLM resolver, it is disabled by default for local execution speed and API cost constraints. Without the LLM running checks on all 1,400+ detected entities, the heuristic fallback relies strictly on entity frequency thresholds. Capitalized words occurring fewer than 5 times are redacted unconditionally, resulting in massive noise propagation.
+   - **Impact**: Low accuracy and high False Positive counts in local mode.
+
+3. **Absence of Domain-Specific Financial Allowlists**
+   - **Why it fails**: The architecture is too generic. It lacks a domain-specific lookup layer to allowlist regulatory acts, standard Indian legal terms, and institutional acronyms (like PAN, SEBI, RTA) from NER scanning.
+   - **Impact**: Any common abbreviation is redacted as a fake name/organization.
+
+4. **Formatting Splicing Limitations**
+   - **Why it fails**: We collapse all multi-run paragraph structures in `.docx` tables and body paragraphs into a single first run to insert replacements without indexing offsets breaking. 
+   - **Impact**: While it passes structural verification, the document loses inline rich formatting (like mixed bolding/italics inside a single redacted sentence).
 
 ---
 
