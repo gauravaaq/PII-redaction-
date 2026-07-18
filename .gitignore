@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+output/
+.DS_Store
+*.docx
+*.pdf
+document_analysis_report.json
+_analyze.py
