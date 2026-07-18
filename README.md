@@ -64,9 +64,9 @@ Our pipeline registers a **Precision of 2.29%** and an **F1-Score of 4.44%**. Wh
    - **Why it fails**: Standard SpaCy NER (`en_core_web_lg`) is trained on generic text corpora. In complex financial documents like an RHP, terms like `"SEBI Master Circular"`, `"Callings and Employment Act"`, and `"CARE Ratings"` are capitalized and treated as `ORGANIZATION` or `PERSON`. Our unstructured stage flags these automatically.
    - **Impact**: 725 False Positives, significantly damaging precision.
 
-2. **Decoupled Local vs LLM Verification**
-   - **Why it fails**: While we have an OpenAI LLM resolver, it is disabled by default for local execution speed and API cost constraints. Without the LLM running checks on all 1,400+ detected entities, the heuristic fallback relies strictly on entity frequency thresholds. Capitalized words occurring fewer than 5 times are redacted unconditionally, resulting in massive noise propagation.
-   - **Impact**: Low accuracy and high False Positive counts in local mode.
+2. **Decoupled Local vs LLM Verification (Security & Compliance Constraints)**
+   - **Why it fails**: While the pipeline includes a cloud-based OpenAI LLM resolver, it is disabled by default. For testing and enterprise compliance, sending highly confidential corporate drafts (like an unpublished RHP) to a public cloud LLM API poses a severe data privacy and compliance leak risk. The correct production path requires deploying a local LLM (e.g., Llama 3 via Ollama) or utilizing a private, organizational-level VPC-bound LLM. Without the LLM verification active locally, the fallback relies on frequency thresholds, resulting in high noise propagation.
+   - **Impact**: Low precision in local offline mode, which is a necessary trade-off to prevent corporate data leakage.
 
 3. **Absence of Domain-Specific Financial Allowlists**
    - **Why it fails**: The architecture is too generic. It lacks a domain-specific lookup layer to allowlist regulatory acts, standard Indian legal terms, and institutional acronyms (like PAN, SEBI, RTA) from NER scanning.
