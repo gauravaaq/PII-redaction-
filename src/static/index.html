@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise PII Redaction & Evaluation Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-radial-glow"></div>
+    
+    <div class="dashboard-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">AG</div>
+                <div class="logo-text">
+                    <h1>Antigravity</h1>
+                    <span class="sub-title">PII Redaction Engine & Evaluation System</span>
+                </div>
+            </div>
+            <div class="status-indicator">
+                <span class="indicator-dot pulse"></span>
+                <span class="indicator-text">LLM Resolver Configured</span>
+            </div>
+        </header>
+
+        <!-- Main Upload Action Area -->
+        <section class="upload-section">
+            <div id="drop-zone" class="drop-zone">
+                <div class="drop-zone-content">
+                    <div class="upload-icon-wrapper">
+                        <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                    </div>
+                    <h3>Ingest New Document</h3>
+                    <p class="upload-description">Drag and drop your PDF or DOCX file here, or click to browse</p>
+                    <p class="file-limits">Supported extensions: .pdf, .docx, .png, .jpg (Max 25MB)</p>
+                    <input type="file" id="file-input" accept=".pdf,.docx,.png,.jpg,.jpeg" style="display: none;">
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading Processing Stage Overlay -->
+        <div id="processing-overlay" class="processing-overlay hidden">
+            <div class="spinner-container">
+                <div class="premium-spinner"></div>
+            </div>
+            <h2>Processing Document Pipeline</h2>
+            <p id="progress-status" class="progress-status">Initializing loaders and validating mime-types...</p>
+            <div class="progress-steps">
+                <div class="step-badge active" id="step-load">Loader</div>
+                <div class="step-badge" id="step-parse">Parser</div>
+                <div class="step-badge" id="step-detect">Detect</div>
+                <div class="step-badge" id="step-resolve">Resolve</div>
+                <div class="step-badge" id="step-redact">Redact</div>
+                <div class="step-badge" id="step-eval">Evaluate</div>
+            </div>
+        </div>
+
+        <!-- Dashboard Output Elements (Hidden initially) -->
+        <main id="results-dashboard" class="results-dashboard hidden">
+            <!-- Download Glowing Card -->
+            <div class="download-banner-card">
+                <div class="download-info">
+                    <svg class="file-docx-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <div class="download-text">
+                        <h4>Redaction Completed Successfully</h4>
+                        <p id="redacted-file-details">Red Herring Prospectus_redacted.docx</p>
+                    </div>
+                </div>
+                <a href="#" id="btn-download" class="btn-download">
+                    <span>Download Redacted Document</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" class="download-btn-icon">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                </a>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Left Column: Top 50 identified PII -->
+                <section class="dashboard-card pii-table-card">
+                    <div class="card-header">
+                        <h2>Top 50 Identified & Masked PII Spans</h2>
+                        <span class="badge" id="pii-total-count">0 Entities</span>
+                    </div>
+                    <div class="table-scroll-container">
+                        <table id="pii-table">
+                            <thead>
+                                <tr>
+                                    <th>PII Category</th>
+                                    <th>Detected Original Text</th>
+                                    <th>Masked Replacement Value</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="pii-table-body">
+                                <!-- Dynamically generated rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Right Column: Performance and Evaluation Dashboard -->
+                <div class="right-column-grid">
+                    <!-- Precision/Recall Summary -->
+                    <section class="dashboard-card metrics-summary-card">
+                        <div class="card-header">
+                            <h2>Accuracy & Evaluation Report</h2>
+                            <div class="validation-badge pass" id="validation-status-badge">Validation Pass</div>
+                        </div>
+                        
+                        <div class="radial-metrics-container">
+                            <div class="metric-dial">
+                                <div class="dial-value" id="precision-value">0%</div>
+                                <div class="dial-label">Precision</div>
+                            </div>
+                            <div class="metric-dial">
+                                <div class="dial-value" id="recall-value">0%</div>
+                                <div class="dial-label">Recall</div>
+                            </div>
+                            <div class="metric-dial">
+                                <div class="dial-value" id="f1-value">0%</div>
+                                <div class="dial-label">F1-Score</div>
+                            </div>
+                        </div>
+
+                        <div class="metric-audit-row">
+                            <div class="audit-item">
+                                <span class="audit-label">Consistency Audit</span>
+                                <span class="audit-val success" id="audit-consistency-status">PASS</span>
+                            </div>
+                            <div class="audit-item">
+                                <span class="audit-label">Memory Footprint</span>
+                                <span class="audit-val" id="audit-memory-footprint">0 MB</span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Latency Breakdown -->
+                    <section class="dashboard-card latency-card">
+                        <div class="card-header">
+                            <h2>Pipeline Step Latency Profile</h2>
+                        </div>
+                        <div class="latency-bars" id="latency-bars-container">
+                            <!-- Dynamically generated bars -->
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Full Evaluation Report Markdown Display -->
+            <section class="dashboard-card evaluation-markdown-card">
+                <div class="card-header">
+                    <h2>Detailed Evaluation Report Markdown</h2>
+                    <button class="btn-copy" id="btn-copy-report">Copy Report</button>
+                </div>
+                <div class="markdown-rendered-view" id="markdown-rendered-view">
+                    <!-- Parsed markdown will go here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

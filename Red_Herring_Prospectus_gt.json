@@ -1,0 +1,77 @@
+[
+  {
+    "entity_type": "PERSON",
+    "original_text": "Kushal Subbayya Hegde",
+    "location": "table_0_cell_1_0"
+  },
+  {
+    "entity_type": "PERSON",
+    "original_text": "Pushpa Jagvi Contractor",
+    "location": "table_0_cell_1_0"
+  },
+  {
+    "entity_type": "PERSON",
+    "original_text": "Rajesh Jagvi Contractor",
+    "location": "table_0_cell_1_0"
+  },
+  {
+    "entity_type": "PERSON",
+    "original_text": "Rohit Jagvi Contractor",
+    "location": "table_0_cell_1_0"
+  },
+  {
+    "entity_type": "PERSON",
+    "original_text": "Rakhi Girija Shetty",
+    "location": "table_0_cell_1_0"
+  },
+  {
+    "entity_type": "PERSON",
+    "original_text": "Agastya Contractor",
+    "location": "table_0_cell_1_0"
+  },
+  {
+    "entity_type": "PERSON",
+    "original_text": "Tristan Sarkar",
+    "location": "table_0_cell_1_0"
+  },
+  {
+    "entity_type": "PERSON",
+    "original_text": "Caleb Mammen",
+    "location": "table_0_cell_1_0"
+  },
+  {
+    "entity_type": "DATE_OF_BIRTH",
+    "original_text": "March 29, 2004",
+    "location": "table_0_cell_1_0"
+  },
+  {
+    "entity_type": "ORGANIZATION",
+    "original_text": "Nuvama Wealth Management",
+    "location": "body_para_10"
+  },
+  {
+    "entity_type": "ORGANIZATION",
+    "original_text": "Nuvama",
+    "location": "body_para_12"
+  },
+  {
+    "entity_type": "LOCATION",
+    "original_text": "Mumbai",
+    "location": "body_para_5"
+  },
+  {
+    "entity_type": "LOCATION",
+    "original_text": "Gorakhpur",
+    "location": "body_para_15"
+  },
+  {
+    "entity_type": "EMAIL_ADDRESS",
+    "original_text": "gauravyadavbennett01@gmail.com",
+    "location": "body_para_2"
+  },
+  {
+    "entity_type": "PHONE_NUMBER",
+    "original_text": "+91-8787236301",
+    "location": "body_para_2"
+  }
+]
